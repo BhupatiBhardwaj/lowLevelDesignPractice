@@ -1,0 +1,166 @@
+🔥 Concept Explanation (Short & Practical)
+
+SRP Definition:
+
+A class should have only one reason to change.
+
+If a class changes for multiple reasons, it will become:
+
+Hard to maintain
+
+Hard to test
+
+Hard to extend
+
+Bug-prone
+
+Common violation:
+
+class Invoice {
+    void CalculateTotal() {}
+    void PrintInvoice() {}
+    void SaveToDatabase() {}
+}
+
+
+This class has 3 responsibilities:
+
+Business logic
+
+Presentation
+
+Persistence
+
+SRP = separate them.
+
+🟧 TODAY’S PROBLEM (Your first exercise)
+
+Design a clean SRP-compliant solution for:
+
+🧾 Invoice Management System (small)
+Requirements:
+
+Invoice contains:
+
+InvoiceId
+
+List of items
+
+Tax rate
+
+Total calculation
+
+You must separate:
+
+Invoice business logic
+
+Database operations
+
+Printing/exporting
+
+Implement at least:
+
+Invoice
+
+InvoiceCalculator
+
+InvoiceRepository
+
+InvoicePrinter
+
+Solution:
+
+namespace Practice;
+
+public class Item
+{
+    public int itemID { get; set; }
+    public string itemName { get; set; } = string.Empty;
+}
+
+public class Invoice
+{
+    public Invoice()
+    {
+        itemList = new List<Item>();
+    }
+    public int invoiceID { get; set; }
+    public List<Item> itemList { get; set; }
+    public int taxRate { get; set; }
+    public int? totalTax {  get; set; }
+}
+
+// Class responsible for all types of calculations needed for Invoce processed
+public static class InvoiceCalculator
+{
+ // here we define all the calcualtions in form of functions. We keep it static as we don't want to make another instance of this calass it's just for calculations 
+    public static int itemTaxCalculator(Item item)
+    {
+        int taxOnThisItem = 20;
+        return taxOnThisItem;
+    }
+
+    public static int totalTaxCalculator(List<Item> itemList)
+    {
+        int totalTax = 0;
+        foreach (Item item in itemList)
+        {
+            totalTax += itemTaxCalculator(item);
+        }
+
+        return totalTax;
+    }
+
+ // more functions if needed.
+}
+
+// class to connect to DB
+public class InvoiceRepository
+{
+ // here we define functions to make connections with DB. Just to fetch or feed data from DB.
+    public Invoice getInvoiceByIDAsync(int invoiceID)
+    {
+        Console.WriteLine("Get Invoice of ID: ", invoiceID);
+        return new Invoice();
+    }
+
+    public List<Invoice> getAllAsync()
+    {
+        Console.WriteLine("Get all Invoices");
+        return new List<Invoice>();
+
+    }
+
+ // Simialrly we can make function for create, update and delete as well
+}
+
+public static class InvoicePrinter
+{
+    public static void printAllItems(Invoice invoice)
+    {
+        foreach(Item item in invoice.itemList)
+        {
+            Console.WriteLine(item.itemName);
+        }
+    }
+
+    public static void printTotalTax(Invoice invoice)
+    {
+        Console.WriteLine(invoice.totalTax);
+    }
+
+ // more functions to print other specific details.
+}
+
+
+public class Program
+{
+    public static void main(string[] args)
+    {
+        // here we initiate the objects.
+        // First we fetch details from DB by calling InvoiceRepository functions
+        // Secondly we call InvoiceCalculator functions to calculate all values.
+        // penultimate step we print details for verification.
+        // Finally save details in DB.
+    }
+}
